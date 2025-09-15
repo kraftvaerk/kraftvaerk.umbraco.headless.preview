@@ -1,0 +1,16 @@
+{
+    "$schema": "./../umbraco-package-schema.json",
+    "id": "kraftvaerk.umbraco.headless.preview.Frontend",
+    "name": "kraftvaerk.umbraco.headless.preview.Frontend",
+    "allowPackageTelemetry": true,
+    "version": "0.0.0",
+    "extensions": [
+        {
+          "name": "knowit-kraftvaerk.umbraco.headless.preview.Frontend EntryPoint",
+          "alias": "knowit-kraftvaerk.umbraco.headless.preview.Frontend.entrypoint",
+          "type": "backofficeEntryPoint",
+          "js": "/app_plugins/kraftvaerk.umbraco.headless.preview.frontend/dist.js"
+        }
+      ]
+}
+
