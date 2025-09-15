@@ -1,0 +1,36 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "Title": "Kraftvaerk Umbraco Headless Preview",
+  "Description": "Replaces Umbraco’s built-in preview (/umbraco/preview) with a secure iframe that points to a configured frontend application. Provides a short-lived handshake and a time-limited preview token that a headless frontend can use when calling the Umbraco Delivery API in preview mode.",
+  "Category": "Headless",
+  "Tags": [
+    "umbraco",
+    "plugin",
+    "package",
+    "umbraco-marketplace",
+    "headless",
+    "preview"
+  ],
+  "LicenseTypes": ["Free"],
+  "DocumentationUrl": "https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.preview#readme",
+  "IssueTrackerUrl": "https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.preview/issues",
+  "AuthorDetails": {
+    "Name": "Kraftvaerk",
+    "Description": "Don't leave digital to chance. Leave it to us.",
+    "Url": "https://github.com/kraftvaerk",
+    "SyncContributorsFromRepository": true
+  },
+  "PackagesByAuthor": [
+    "Kraftvaerk.Umbraco.Headless.CacheKeys",
+    "Kraftvaerk.Umbraco.Headless.BlockPreview",
+    "Kraftvaerk.Umbraco.BlockFilter"
+  ],
+  "RelatedPackages": [
+    {
+      "PackageId": "Kraftvaerk.Umbraco.Headless.CacheKeys",
+    },
+    {
+      "PackageId": "Kraftvaerk.Umbraco.Headless.BlockPreview",
+    }
+  ]
+}
