@@ -1,7 +1,7 @@
 # Kraftvaerk.Umbraco.Headless.Preview
 
 **Preview support for headless Umbraco projects.**  
-This package replaces Umbraco’s built-in preview (`/umbraco/preview`) with a secure iframe that points to your configured frontend application.
+This package replaces Umbraco's built-in preview (`/umbraco/preview`) with a secure iframe that points to your configured frontend application.
 
 ---
 
