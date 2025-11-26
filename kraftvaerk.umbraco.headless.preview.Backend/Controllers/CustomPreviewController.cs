@@ -1,4 +1,4 @@
-﻿using kraftvaerk.umbraco.headless.preview.Backend.Models;
+using kraftvaerk.umbraco.headless.preview.Backend.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -41,7 +41,14 @@ public class CustomPreviewController : Controller
                                  authResult.Principal?.Identity?.IsAuthenticated == true;
 
         if (!(isBackofficeAuthed))
-            return Unauthorized();
+        {
+            return new ContentResult
+            {
+                Content = PackageConstants.PreviewConstants.UnauthorizedHtml,
+                ContentType = "text/html; charset=utf-8",
+                StatusCode = 401
+            };
+        }
 
         // Build a short-lived handshake key (per user if we have one)
         var backofficeUserId =
