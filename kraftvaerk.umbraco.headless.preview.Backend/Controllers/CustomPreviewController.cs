@@ -62,11 +62,11 @@ public class CustomPreviewController : Controller
         // Prefer the current published content key (works for both normal + preview)
         Guid.TryParse(id, out Guid contentKey);
 
-        var url = $"{_previewPath}?id={contentKey}&secret={secret}&uid={backofficeUserId}&rand={Guid.NewGuid()}";
+        var url = $"{_previewPath}?id={contentKey}&secret={secret}&uid={backofficeUserId}&culture={culture}&rand={Guid.NewGuid()}";
         PreviewModel pm = new PreviewModel() { Url = url };
         var html = PackageConstants.PreviewConstants.PreviewHtml.Replace("{0}", url);
 
-        if(string.IsNullOrEmpty(_previewPath))
+        if (string.IsNullOrEmpty(_previewPath))
         {
             html = "<p>No preview path set</p>";
         }
