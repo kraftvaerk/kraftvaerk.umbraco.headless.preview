@@ -32,9 +32,10 @@ This package replaces Umbraco's built-in preview (`/umbraco/preview`) with a sec
 4. When requesting content from the Delivery API in preview mode, your frontend app **should** send:
 
    ```http
-   GET /umbraco/delivery/api/v1/content/item/{id}?preview=true
+   GET /umbraco/delivery/api/v1/content/item/{id}
    Api-Key: <your-delivery-key>
-   UMB-Preview: <guid-from-check>
+   Preview: true
+   X-UMB-PREVIEW: <guid-from-check>
    ```
 
 5. On the Umbraco side, the package extends `IRequestMemberAccessService` to allow access when the provided Guid matches what is stored in memory.
@@ -48,12 +49,28 @@ Add to `appsettings.json`:
 ```json
 {
   "HeadlessPreview": {
-    "Url": "https://your-frontend-app/preview"
+      "Url": "http://localhost:5173/preview"
   }
 }
 ```
 
 - `Url`: the entrypoint of your frontend preview app.
+
+## Example frontend (Node + Vite)
+
+A minimal runnable example frontend is included in `example-frontend`.
+
+```bash
+cd example-frontend
+npm install
+npm run dev
+```
+
+Defaults:
+
+- Frontend URL: `http://localhost:5173/preview`
+- Umbraco target: `http://localhost:6783` (configurable in `example-frontend/.env.example`)
+- Delivery API key: `local-preview-api-key`
 
 ---
 

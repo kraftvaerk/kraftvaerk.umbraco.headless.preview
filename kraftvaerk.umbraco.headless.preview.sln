@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "kraftvaerk.umbraco.headless
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Umbraco", "Umbraco", "{5CFD1E54-92AE-4461-AB21-6045BB739A48}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Umbraco-16.1.1", "Umbraco\Umbraco-16.1.1\Umbraco-16.1.1.csproj", "{87D0E670-9190-4129-9D1C-E386E35C0473}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Umbraco-17.2.0", "Umbraco\Umbraco-17.2.0\Umbraco-17.2.0.csproj", "{87D0E670-9190-4129-9D1C-E386E35C0473}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
