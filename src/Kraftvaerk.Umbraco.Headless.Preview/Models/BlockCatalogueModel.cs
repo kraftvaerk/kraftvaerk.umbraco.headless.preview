@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using Umbraco.Cms.Core.Models.Membership;
 
 namespace kraftvaerk.umbraco.headless.preview.Backend.Models
 {
+    [Obsolete("Unused by the package (template leftover); will be removed in the next major version.")]
     public class Area
     {
         [JsonPropertyName("key")]
@@ -25,6 +26,7 @@ namespace kraftvaerk.umbraco.headless.preview.Backend.Models
         public List<object> SpecifiedAllowance { get; set; } = new();
     }
 
+    [Obsolete("Unused by the package (template leftover); will be removed in the next major version.")]
     public class Block
     {
         [JsonPropertyName("contentElementTypeKey")]
@@ -49,6 +51,7 @@ namespace kraftvaerk.umbraco.headless.preview.Backend.Models
         public string? Alias { get; set; }
     }
 
+    [Obsolete("Unused by the package (template leftover); will be removed in the next major version.")]
     public class BlockGroup
     {
         [JsonPropertyName("name")]
@@ -58,6 +61,7 @@ namespace kraftvaerk.umbraco.headless.preview.Backend.Models
         public string Key { get; set; } = default!;
     }
 
+    [Obsolete("Unused by the package (template leftover); will be removed in the next major version.")]
     public class OriginData
     {
         [JsonPropertyName("index")]
@@ -70,6 +74,7 @@ namespace kraftvaerk.umbraco.headless.preview.Backend.Models
         public object? ParentUnique { get; set; }
     }
 
+    [Obsolete("Unused by the package (template leftover); will be removed in the next major version.")]
     public class BlockCatalogueModel
     {
         [JsonPropertyName("blocks")]

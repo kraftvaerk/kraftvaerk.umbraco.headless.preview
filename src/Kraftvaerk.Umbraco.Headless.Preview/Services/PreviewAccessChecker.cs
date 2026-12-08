@@ -1,10 +1,9 @@
-﻿using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
-using System.Security.Claims;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Configuration.Models;
 using Umbraco.Cms.Core.DeliveryApi;
@@ -13,55 +12,57 @@ using Umbraco.Cms.Core.Models.DeliveryApi;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Security;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Extensions;
 
 namespace kraftvaerk.umbraco.headless.preview.Backend.Services;
 
+/// <summary>
+/// Replacement for Umbraco's Delivery API <c>RequestMemberAccessService</c>. Preview requests
+/// (<c>Preview: true</c>) carrying an <c>X-UMB-PREVIEW</c> header are only granted access when the
+/// header holds a valid preview key issued by <see cref="IPreviewTokenStore"/>; everything else falls back
+/// to Umbraco's default public access (member) rules, which this class mirrors 1:1.
+/// </summary>
 public class PreviewAccessChecker : IRequestMemberAccessService
 {
+    public const string PreviewHeaderName = "Preview";
+    public const string PreviewKeyHeaderName = "X-UMB-PREVIEW";
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IPublicAccessService _publicAccessService;
     private readonly IPublicAccessChecker _publicAccessChecker;
     private readonly DeliveryApiSettings _deliveryApiSettings;
-    private readonly IMemoryCache _memoryCache;
+    private readonly IPreviewTokenStore _tokenStore;
 
     public PreviewAccessChecker(
         IHttpContextAccessor httpContextAccessor,
         IPublicAccessService publicAccessService,
         IPublicAccessChecker publicAccessChecker,
         IOptions<DeliveryApiSettings> deliveryApiSettings,
-        IMemoryCache memoryCache)
+        IPreviewTokenStore tokenStore)
     {
         _httpContextAccessor = httpContextAccessor;
         _publicAccessService = publicAccessService;
         _publicAccessChecker = publicAccessChecker;
-        _memoryCache = memoryCache;
+        _tokenStore = tokenStore;
         _deliveryApiSettings = deliveryApiSettings.Value;
     }
+
     public async Task<PublicAccessStatus> MemberHasAccessToAsync(IPublishedContent content)
     {
-        _memoryCache.TryGetValue("custom-preview-keys", out List<Guid>? previewKeys);
-
-        var isPreview = _httpContextAccessor.HttpContext != null ?
-            _httpContextAccessor.HttpContext.Request.Headers["Preview"] == "true" : false;
-
-        if (isPreview && _httpContextAccessor.HttpContext != null)
+        HttpRequest? request = _httpContextAccessor.HttpContext?.Request;
+        if (request is not null
+            && string.Equals(request.Headers[PreviewHeaderName], "true", StringComparison.OrdinalIgnoreCase))
         {
-            var previewKey = _httpContextAccessor.HttpContext.Request.Headers["X-UMB-PREVIEW"];
+            string? previewKey = request.Headers[PreviewKeyHeaderName];
             if (!string.IsNullOrEmpty(previewKey) && Guid.TryParse(previewKey, out Guid previewGuid))
             {
-                if (previewKeys is null || !previewKeys.Contains(previewGuid))
-                {
-                    return PublicAccessStatus.AccessDenied;
-                }
-                else
-                {
-                    previewKeys?.Remove(previewGuid);
-                    _memoryCache.Set("custom-preview-keys", previewKeys, TimeSpan.FromHours(1));
-                    return PublicAccessStatus.AccessAccepted;
-                }
+                return _tokenStore.TryConsumePreviewKey(previewGuid)
+                    ? PublicAccessStatus.AccessAccepted
+                    : PublicAccessStatus.AccessDenied;
             }
         }
 
+        // Default Umbraco behaviour (copied from Umbraco.Cms.Api.Delivery.Services.RequestMemberAccessService).
         PublicAccessEntry? publicAccessEntry = _publicAccessService.GetEntryForContent(content.Path);
         if (publicAccessEntry is null)
         {
@@ -73,8 +74,6 @@ public class PreviewAccessChecker : IRequestMemberAccessService
         {
             return PublicAccessStatus.NotLoggedIn;
         }
-
-
 
         return await _publicAccessChecker.HasMemberAccessToContentAsync(content.Id, requestPrincipal);
     }

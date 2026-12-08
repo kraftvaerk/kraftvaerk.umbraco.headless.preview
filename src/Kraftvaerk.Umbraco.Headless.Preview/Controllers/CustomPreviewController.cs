@@ -1,82 +1,66 @@
-using kraftvaerk.umbraco.headless.preview.Backend.Models;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Net;
 using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
+using kraftvaerk.umbraco.headless.preview.Backend.Configuration;
+using kraftvaerk.umbraco.headless.preview.Backend.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core;
 
 namespace kraftvaerk.umbraco.headless.preview.Backend.Controllers;
 
+/// <summary>
+/// Replaces Umbraco's built-in preview page with an iframe that loads the configured headless frontend.
+/// </summary>
 [Route("umbraco/preview")]
 public class CustomPreviewController : Controller
 {
-    private readonly string _previewPath;
-    private readonly IMemoryCache _memoryCache;
+    private readonly IOptionsMonitor<HeadlessPreviewOptions> _options;
+    private readonly IPreviewTokenStore _tokenStore;
 
     public CustomPreviewController(
-        IConfiguration configuration,
-        IMemoryCache memoryCache)
+        IOptionsMonitor<HeadlessPreviewOptions> options,
+        IPreviewTokenStore tokenStore)
     {
-        _previewPath = configuration.GetValue<string>("HeadlessPreview:Url") ?? string.Empty;
-        _memoryCache = memoryCache;
+        _options = options;
+        _tokenStore = tokenStore;
     }
 
     [HttpGet]
-    public IActionResult Index([FromQuery] string? id, [FromQuery] string? culture = null, [FromQuery] string? path = null)
+    public async Task<IActionResult> Index([FromQuery] string? id, [FromQuery] string? culture = null, [FromQuery] string? path = null)
     {
+        // Explicitly authenticate the Umbraco backoffice scheme on this *front-end* request.
+        AuthenticateResult authResult = await HttpContext.AuthenticateAsync(Constants.Security.BackOfficeAuthenticationType);
 
-        // Explicitly authenticate the Umbraco Backoffice scheme on this *front-end* request
-        var authResult = HttpContext
-            .AuthenticateAsync(Constants.Security.BackOfficeAuthenticationType)
-            .GetAwaiter()
-            .GetResult();
-
-        var isBackofficeAuthed = authResult.Succeeded &&
-                                 authResult.Principal?.Identity?.IsAuthenticated == true;
-
-        if (!(isBackofficeAuthed))
+        if (!authResult.Succeeded || authResult.Principal?.Identity?.IsAuthenticated != true)
         {
-            return new ContentResult
-            {
-                Content = PackageConstants.PreviewConstants.UnauthorizedHtml,
-                ContentType = "text/html; charset=utf-8",
-                StatusCode = 401
-            };
+            return Html(PackageConstants.PreviewConstants.UnauthorizedHtml, StatusCodes.Status401Unauthorized);
         }
 
-        // Build a short-lived handshake key (per user if we have one)
-        var backofficeUserId =
-            authResult.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? "preview";
+        HeadlessPreviewOptions options = _options.CurrentValue;
+        var configurationError = options.Validate();
+        if (configurationError is not null)
+        {
+            return Html($"<p>{WebUtility.HtmlEncode(configurationError)}</p>", StatusCodes.Status200OK);
+        }
 
-        var key = $"custom-preview-{backofficeUserId}";
-        var secret = Guid.NewGuid();
-        _memoryCache.Set(key, secret, TimeSpan.FromMinutes(1));
+        // The short-lived handshake secret is bound to the backoffice user.
+        var backofficeUserId = authResult.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "preview";
+        Guid secret = _tokenStore.IssueHandshakeSecret(backofficeUserId);
 
-        // Prefer the current published content key (works for both normal + preview)
         Guid.TryParse(id, out Guid contentKey);
 
-        var url = $"{_previewPath}?id={contentKey}&secret={secret}&uid={backofficeUserId}&culture={culture}&rand={Guid.NewGuid()}";
-        PreviewModel pm = new PreviewModel() { Url = url };
-        var html = PackageConstants.PreviewConstants.PreviewHtml.Replace("{0}", url);
+        var url = PreviewUrlBuilder.Build(options.Url!, contentKey, secret, backofficeUserId, culture, Guid.NewGuid());
+        var html = PackageConstants.PreviewConstants.PreviewHtml.Replace("{0}", WebUtility.HtmlEncode(url));
 
-        if (string.IsNullOrEmpty(_previewPath))
-        {
-            html = "<p>No preview path set</p>";
-        }
-
-        //output as html here
-        return new ContentResult
-        {
-            Content = html,
-            ContentType = "text/html; charset=utf-8",
-            StatusCode = 200
-        };
+        return Html(html, StatusCodes.Status200OK);
     }
+
+    private static ContentResult Html(string content, int statusCode) => new()
+    {
+        Content = content,
+        ContentType = "text/html; charset=utf-8",
+        StatusCode = statusCode,
+    };
 }
