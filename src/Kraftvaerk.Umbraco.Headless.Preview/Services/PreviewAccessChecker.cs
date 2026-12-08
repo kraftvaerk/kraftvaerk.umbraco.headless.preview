@@ -1,3 +1,4 @@
+using kraftvaerk.umbraco.headless.preview.Backend.Compat;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -75,7 +76,7 @@ public class PreviewAccessChecker : IRequestMemberAccessService
             return PublicAccessStatus.NotLoggedIn;
         }
 
-        return await _publicAccessChecker.HasMemberAccessToContentAsync(content.Id, requestPrincipal);
+        return await _publicAccessChecker.HasMemberAccessToContentAsync(PublishedContentCompat.GetId(content), requestPrincipal);
     }
 
     public async Task<ProtectedAccess> MemberAccessAsync()
