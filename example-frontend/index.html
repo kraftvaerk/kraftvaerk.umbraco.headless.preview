@@ -4,11 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Headless Preview Example Frontend</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #1b264f; }
+      dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+      dt { font-weight: 600; }
+      pre { background: #f4f4f6; padding: 1rem; overflow: auto; }
+    </style>
   </head>
   <body>
     <main>
       <h1>Headless Preview Example</h1>
-      <p id="status">Initializing preview…</p>
+      <p id="status" data-state="initializing">Initializing preview…</p>
+      <h2 id="title"></h2>
+      <p id="body-text"></p>
+      <dl id="handshake">
+        <dt>Content id</dt><dd id="content-id"></dd>
+        <dt>Backoffice user</dt><dd id="user-id"></dd>
+        <dt>Culture</dt><dd id="culture"></dd>
+        <dt>Preview key</dt><dd id="preview-key-state">not requested</dd>
+      </dl>
       <pre id="payload"></pre>
     </main>
     <script type="module" src="/src/main.js"></script>
