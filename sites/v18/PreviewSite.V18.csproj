@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Umbraco 18 dev site. Shared references live in ../Directory.Build.targets. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PreviewSite.V18</RootNamespace>
+    <UmbracoCmsVersion>18.3.3</UmbracoCmsVersion>
+    <USyncVersion>18.3.4</USyncVersion>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <!--
+    Dev sites reference the package two ways:
+      default                     ProjectReference to src/ (dev loop)
+      -p:UseLocalPackage=true     PackageReference to the packed nupkg in <repo>/artifacts/nupkg
+    Package mode builds into separate bin/obj folders so the two never mix.
+  -->
+  <PropertyGroup Condition="'$(UseLocalPackage)' == 'true'">
+    <BaseIntermediateOutputPath>obj\package\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\package\</BaseOutputPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**;umbraco\Data\**;umbraco\Logs\**</DefaultItemExcludes>
+    <CompressionEnabled>false</CompressionEnabled>
+    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

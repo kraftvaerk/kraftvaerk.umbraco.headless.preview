@@ -2,4 +2,12 @@
   <Folder Name="/src/">
     <Project Path="src/Kraftvaerk.Umbraco.Headless.Preview/Kraftvaerk.Umbraco.Headless.Preview.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kraftvaerk.Umbraco.Headless.Preview.Tests/Kraftvaerk.Umbraco.Headless.Preview.Tests.csproj" />
+  </Folder>
+  <Folder Name="/sites/">
+    <Project Path="sites/v17/PreviewSite.V17.csproj" />
+    <Project Path="sites/v18/PreviewSite.V18.csproj" />
+    <Project Path="sites/v19/PreviewSite.V19.csproj" />
+  </Folder>
 </Solution>
