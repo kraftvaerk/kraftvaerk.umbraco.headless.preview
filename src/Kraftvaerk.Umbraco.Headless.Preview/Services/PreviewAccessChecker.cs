@@ -28,6 +28,8 @@ public class PreviewAccessChecker : IRequestMemberAccessService
     public const string PreviewHeaderName = "Preview";
     public const string PreviewKeyHeaderName = "X-UMB-PREVIEW";
 
+    private static readonly object ValidatedPreviewKeyItem = new();
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IPublicAccessService _publicAccessService;
     private readonly IPublicAccessChecker _publicAccessChecker;
@@ -50,14 +52,14 @@ public class PreviewAccessChecker : IRequestMemberAccessService
 
     public async Task<PublicAccessStatus> MemberHasAccessToAsync(IPublishedContent content)
     {
-        HttpRequest? request = _httpContextAccessor.HttpContext?.Request;
-        if (request is not null
-            && string.Equals(request.Headers[PreviewHeaderName], "true", StringComparison.OrdinalIgnoreCase))
+        HttpContext? httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext is not null
+            && string.Equals(httpContext.Request.Headers[PreviewHeaderName], "true", StringComparison.OrdinalIgnoreCase))
         {
-            string? previewKey = request.Headers[PreviewKeyHeaderName];
+            string? previewKey = httpContext.Request.Headers[PreviewKeyHeaderName];
             if (!string.IsNullOrEmpty(previewKey) && Guid.TryParse(previewKey, out Guid previewGuid))
             {
-                return _tokenStore.TryConsumePreviewKey(previewGuid)
+                return HasValidPreviewKey(httpContext, previewGuid)
                     ? PublicAccessStatus.AccessAccepted
                     : PublicAccessStatus.AccessDenied;
             }
@@ -83,6 +85,27 @@ public class PreviewAccessChecker : IRequestMemberAccessService
     {
         ClaimsPrincipal? requestPrincipal = await GetRequestPrincipal();
         return new ProtectedAccess(MemberKey(requestPrincipal), MemberRoles(requestPrincipal));
+    }
+
+    /// <summary>
+    /// A preview key is consumed once per HTTP request. Umbraco (17.5.3+, 18.0.2+) checks member access
+    /// again for every item it expands (content pickers etc.), so the key stays valid for the rest of the
+    /// request that consumed it.
+    /// </summary>
+    private bool HasValidPreviewKey(HttpContext httpContext, Guid previewKey)
+    {
+        if (httpContext.Items.TryGetValue(ValidatedPreviewKeyItem, out var validated) && validated is Guid key && key == previewKey)
+        {
+            return true;
+        }
+
+        if (!_tokenStore.TryConsumePreviewKey(previewKey))
+        {
+            return false;
+        }
+
+        httpContext.Items[ValidatedPreviewKeyItem] = previewKey;
+        return true;
     }
 
     private async Task<ClaimsPrincipal?> GetRequestPrincipal()

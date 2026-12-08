@@ -13,7 +13,7 @@ namespace Kraftvaerk.Umbraco.Headless.Preview.Tests;
 
 public class PreviewAccessCheckerTests
 {
-    private readonly DefaultHttpContext _httpContext = new();
+    private DefaultHttpContext _httpContext = new();
     private readonly IPublicAccessService _publicAccessService = Substitute.For<IPublicAccessService>();
     private readonly IPublicAccessChecker _publicAccessChecker = Substitute.For<IPublicAccessChecker>();
     private readonly MemoryCachePreviewTokenStore _tokenStore = new(new MemoryCache(new MemoryCacheOptions()));
@@ -23,7 +23,7 @@ public class PreviewAccessCheckerTests
     public PreviewAccessCheckerTests()
     {
         var accessor = Substitute.For<IHttpContextAccessor>();
-        accessor.HttpContext.Returns(_httpContext);
+        accessor.HttpContext.Returns(_ => _httpContext);
         _content.Path.Returns("-1,1060");
         _content.Id.Returns(1060);
 
@@ -59,11 +59,37 @@ public class PreviewAccessCheckerTests
     }
 
     [Fact]
-    public async Task Preview_key_cannot_be_replayed()
+    public async Task Preview_key_cannot_be_replayed_in_another_request()
     {
+        var previewKey = IssuePreviewKey().ToString();
+        SetHeaders("true", previewKey);
+        Assert.Equal(PublicAccessStatus.AccessAccepted, await _sut.MemberHasAccessToAsync(_content));
+
+        NewRequest();
+        SetHeaders("true", previewKey);
+        Assert.Equal(PublicAccessStatus.AccessDenied, await _sut.MemberHasAccessToAsync(_content));
+    }
+
+    [Fact]
+    public async Task Preview_key_covers_every_item_checked_within_the_same_request()
+    {
+        // Umbraco 17.5.3+/18.0.2+ re-check member access for each expanded picker item.
+        var picked = Substitute.For<IPublishedContent>();
+        picked.Path.Returns("-1,1070");
         SetHeaders("true", IssuePreviewKey().ToString());
 
         Assert.Equal(PublicAccessStatus.AccessAccepted, await _sut.MemberHasAccessToAsync(_content));
+        Assert.Equal(PublicAccessStatus.AccessAccepted, await _sut.MemberHasAccessToAsync(picked));
+        Assert.Equal(PublicAccessStatus.AccessAccepted, await _sut.MemberHasAccessToAsync(_content));
+    }
+
+    [Fact]
+    public async Task A_validated_key_does_not_cover_a_different_key_in_the_same_request()
+    {
+        SetHeaders("true", IssuePreviewKey().ToString());
+        Assert.Equal(PublicAccessStatus.AccessAccepted, await _sut.MemberHasAccessToAsync(_content));
+
+        SetHeaders("true", Guid.NewGuid().ToString());
         Assert.Equal(PublicAccessStatus.AccessDenied, await _sut.MemberHasAccessToAsync(_content));
     }
 
@@ -112,6 +138,8 @@ public class PreviewAccessCheckerTests
         Guid secret = _tokenStore.IssueHandshakeSecret("-1");
         return _tokenStore.ExchangeHandshakeSecret("-1", secret.ToString())!.Value;
     }
+
+    private void NewRequest() => _httpContext = new DefaultHttpContext();
 
     private void SetHeaders(string? preview, string? previewKey)
     {

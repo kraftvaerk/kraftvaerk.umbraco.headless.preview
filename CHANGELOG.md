@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format is based on
   and the iframe URL is HTML-encoded.
 - A `HeadlessPreview:Url` that already contains a query string produced an invalid URL.
 - Handshake and preview key bookkeeping is now thread-safe.
+- A preview key now stays valid for the whole Delivery API request that consumed it. Umbraco 17.5.3+/18.0.2+
+  re-check member access for every expanded picker item, which previously denied those items in preview.
 - The handshake endpoint accepts any backoffice user id string (was `int` only).
 - Example frontend: uses Delivery API v2 (v1 returns 400 on Umbraco 17+), port and Umbraco target configurable.
 

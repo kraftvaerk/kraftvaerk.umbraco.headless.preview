@@ -97,7 +97,8 @@ Related Umbraco settings: `Umbraco:CMS:DeliveryApi:Enabled` must be `true`; with
 `Umbraco:CMS:DeliveryApi:PublicAccess = false` the frontend also needs the `Api-Key` header.
 
 Token lifetimes: handshake secret 1 minute (single use), preview keys 1 hour. Preview keys are single use too:
-each Delivery API item resolved with a key consumes it, so exchange a new secret per preview session.
+a key is consumed by the first Delivery API request that uses it (all items in that request, including
+expanded pickers, are covered), so exchange a new secret per preview session.
 
 ## Extending / API
 
@@ -118,7 +119,7 @@ Endpoints:
 ## Security
 
 - Secrets are short-lived, single use and tied to the initiating backoffice user.
-- Preview keys are single use and expire after a limited TTL.
+- Preview keys are valid for one Delivery API request and expire after a limited TTL.
 - All access is validated server-side before unpublished content is returned.
 - Query values are URL-encoded and the iframe URL is HTML-encoded.
 
