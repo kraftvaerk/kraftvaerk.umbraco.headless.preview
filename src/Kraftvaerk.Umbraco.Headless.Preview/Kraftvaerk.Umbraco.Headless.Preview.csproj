@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- Keep the historical assembly name / namespace so existing consumers are unaffected. -->
+    <AssemblyName>kraftvaerk.umbraco.headless.preview.Backend</AssemblyName>
+    <RootNamespace>kraftvaerk.umbraco.headless.preview.Backend</RootNamespace>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>Kraftvaerk.Umbraco.Headless.Preview</PackageId>
+    <Title>Kraftvaerk.Umbraco.Headless.Preview</Title>
+    <Description>Replaces Umbraco's built-in preview (/umbraco/preview) with a secure iframe that points to your configured headless frontend application, plus a short-lived handshake and preview token for the Delivery API.</Description>
+    <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;headless;preview</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- Umbraco 17 (LTS) and 18 run on net10.0 and share this asset. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Umbraco.Cms" Version="[17.5.0, 19.0.0)" />
+  </ItemGroup>
+
+  <!-- Umbraco 19 runs on net11.0. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kraftvaerk.Umbraco.Headless.Preview.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Images\logo.png" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

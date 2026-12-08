@@ -1,0 +1,34 @@
+<Project>
+  <!-- Shared settings for every project in the repo (package, tests, sites). -->
+  <PropertyGroup>
+    <!-- Package version: bump VersionPrefix per release. VersionSuffix stays "rc.x" while the
+         net11.0 asset depends on a prerelease Umbraco 19; clear it when 19 goes GA. -->
+    <VersionPrefix>1.3.0</VersionPrefix>
+    <VersionSuffix>rc.1</VersionSuffix>
+
+    <Authors>Kraftvaerk,Kaspar Boel Kjeldsen</Authors>
+    <Company>Kraftvaerk</Company>
+    <Copyright>Copyright © Kraftvaerk</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.preview</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.preview</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+
+    <!-- SourceLink (bundled with the .NET SDK) -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Transitive advisories come from Umbraco itself; the consuming site controls those versions. -->
+    <NuGetAuditMode>direct</NuGetAuditMode>
+
+    <!-- Only the package project opts in to packing. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

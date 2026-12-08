@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kraftvaerk.Umbraco.Headless.Preview/Kraftvaerk.Umbraco.Headless.Preview.csproj" />
+  </Folder>
+</Solution>
