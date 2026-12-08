@@ -187,7 +187,9 @@ function Start-Logged {
 
 function Stop-Tree([System.Diagnostics.Process] $Process) {
     if ($Process -and -not $Process.HasExited) {
-        & taskkill.exe /PID $Process.Id /T /F 2>&1 | Out-Null
+        # Only ever the processes this script started (and their children), never by name.
+        if ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows) { & taskkill.exe /PID $Process.Id /T /F 2>&1 | Out-Null }
+        else { $Process.Kill($true) }
         try { $Process.WaitForExit(15000) | Out-Null } catch { }
     }
 }
