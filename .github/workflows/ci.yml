@@ -1,61 +1,55 @@
+# Shared by every Kraftvaerk Umbraco package repo (edit it in kraftvaerk-umbraco/shared/files, run sync-shared.ps1).
+# Everything repo-specific comes from build.config.psd1 / repo.props through build.ps1. No publishing.
 name: CI
 
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, 'feature/**', 'fix/**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  unit-tests:
-    name: Unit tests (Umbraco ${{ matrix.umbraco }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - umbraco: '17'
-            tfm: net10.0
-            cms: 17.8.3
-          - umbraco: '18'
-            tfm: net10.0
-            cms: 18.3.3
-          - umbraco: '19'
-            tfm: net11.0
-            cms: 19.0.0-rc4
+  build-test-pack:
+    name: Build, unit tests (Umbraco 17.5.3 floor / 17 / 18 / 19), pack
+    # Same shell as local development: Windows PowerShell 5.1.
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
+          # .NET 10 runtime for the Umbraco 17/18 test legs; the SDK itself comes from global.json.
           dotnet-version: 10.0.x
           global-json-file: global.json
-      - name: Test
-        run: >
-          dotnet test tests/Kraftvaerk.Umbraco.Headless.Preview.Tests/Kraftvaerk.Umbraco.Headless.Preview.Tests.csproj
-          -c Release -f ${{ matrix.tfm }} -p:UmbracoCmsVersion=${{ matrix.cms }}
-          --logger "trx;LogFileName=unit-v${{ matrix.umbraco }}.trx" --results-directory artifacts/test-results
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+
+      - name: Build
+        shell: powershell
+        run: ./build.ps1 build
+
+      - name: Unit tests (net10.0 @ floor, 17, 18; net11.0 @ 19)
+        shell: powershell
+        run: ./build.ps1 test
+
+      - name: Pack and validate
+        shell: powershell
+        run: ./build.ps1 pack
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: unit-test-results-v${{ matrix.umbraco }}
-          path: artifacts/test-results
-
-  pack:
-    name: Build and pack
-    runs-on: ubuntu-latest
-    needs: unit-tests
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-          global-json-file: global.json
-      - name: Build
-        shell: pwsh
-        run: ./build.ps1 build
-      - name: Pack and validate
-        shell: pwsh
-        run: ./build.ps1 pack
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nupkg
-          path: artifacts/nupkg
+          name: artifacts
+          path: |
+            artifacts/nupkg/
+            artifacts/test-results/
+          if-no-files-found: ignore

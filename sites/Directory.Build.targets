@@ -1,26 +1,26 @@
 <Project>
-  <!-- Shared references for sites/v17, v18, v19. Each site sets UmbracoCmsVersion + USyncVersion. -->
-  <PropertyGroup>
-    <LocalPackageVersion Condition="'$(LocalPackageVersion)' == '' and '$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</LocalPackageVersion>
-    <LocalPackageVersion Condition="'$(LocalPackageVersion)' == ''">$(VersionPrefix)</LocalPackageVersion>
-  </PropertyGroup>
-
+  <!--
+    Dev sites. Shared, identical in every Kraftvaerk Umbraco package repo: edit it in kraftvaerk-umbraco/shared/files
+    and run sync-shared.ps1. Replaces the root Directory.Build.targets for the sites (they need Umbraco's JSON schemas).
+  -->
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoCmsVersion)" />
-    <PackageReference Include="uSync" Version="$(USyncVersion)" />
-    <!-- App-local ICU, as in the Umbraco project template -->
-    <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
-    <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" />
+    <PackageReference Include="Umbraco.Cms" Version="$(SiteUmbracoVersion)" />
+    <PackageReference Include="uSync" Version="$(SiteUSyncVersion)" />
   </ItemGroup>
 
+  <!-- App-local ICU, as in the Umbraco project template. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('windows')) or $([MSBuild]::IsOSPlatform('linux'))">
+    <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="$(UmbracoAppLocalIcuVersion)" />
+    <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="$(UmbracoAppLocalIcuVersion)" />
+  </ItemGroup>
+
+  <!-- Dev loop (default): reference the package project directly. -->
   <ItemGroup Condition="'$(UseLocalPackage)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\Kraftvaerk.Umbraco.Headless.Preview\Kraftvaerk.Umbraco.Headless.Preview.csproj" />
+    <ProjectReference Include="$(KraftvaerkRepoRoot)$(KraftvaerkPackageProject)" />
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(UseLocalPackage)' == 'true'">
-    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)..\artifacts\nupkg</RestoreAdditionalProjectSources>
-  </PropertyGroup>
+  <!-- Package mode: the packed nupkg, exactly this version ($(Version) comes from repo.props). -->
   <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
-    <PackageReference Include="Kraftvaerk.Umbraco.Headless.Preview" Version="$(LocalPackageVersion)" />
+    <PackageReference Include="$(KraftvaerkPackageId)" Version="[$(Version)]" />
   </ItemGroup>
 </Project>

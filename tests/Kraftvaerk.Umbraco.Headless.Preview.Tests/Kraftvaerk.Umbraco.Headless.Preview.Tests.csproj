@@ -1,41 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Unit tests, run once per Umbraco version by ./build.ps1 test (net10.0 @ floor, 17, 18; net11.0 @ 19).
+    The Umbraco version under test is $(UmbracoTestVersion), see Directory.Build.targets; the shared tests in
+    tests/Shared (binary compatibility, version guard) are compiled in from there too.
+  -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>Kraftvaerk.Umbraco.Headless.Preview.Tests</RootNamespace>
   </PropertyGroup>
 
-  <!--
-    Umbraco version under test. Override with -p:UmbracoCmsVersion=...; a 17.x/18.x value applies to the
-    net10.0 leg only and a 19.x value to the net11.0 leg only, so the other leg keeps its default.
-      net10.0 default: 17.8.3 (Umbraco 17 LTS)   e.g. -p:UmbracoCmsVersion=18.3.3 for Umbraco 18
-      net11.0 default: 19.0.0-rc4 (Umbraco 19)
-  -->
-  <PropertyGroup>
-    <_UmbracoUnderTest Condition="'$(TargetFramework)' == 'net10.0' and ($(UmbracoCmsVersion.StartsWith('17.')) or $(UmbracoCmsVersion.StartsWith('18.')))">$(UmbracoCmsVersion)</_UmbracoUnderTest>
-    <_UmbracoUnderTest Condition="'$(TargetFramework)' == 'net11.0' and $(UmbracoCmsVersion.StartsWith('19.'))">$(UmbracoCmsVersion)</_UmbracoUnderTest>
-    <_UmbracoUnderTest Condition="'$(_UmbracoUnderTest)' == '' and '$(TargetFramework)' == 'net10.0'">17.8.3</_UmbracoUnderTest>
-    <_UmbracoUnderTest Condition="'$(_UmbracoUnderTest)' == '' and '$(TargetFramework)' == 'net11.0'">19.0.0-rc4</_UmbracoUnderTest>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms" Version="$(_UmbracoUnderTest)" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoTestVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Kraftvaerk.Umbraco.Headless.Preview\Kraftvaerk.Umbraco.Headless.Preview.csproj" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Print the Umbraco version each TFM was tested against (picked up by build.ps1). -->
-  <Target Name="ReportUmbracoUnderTest" BeforeTargets="VSTest" Condition="'$(TargetFramework)' != ''">
-    <Message Importance="high" Text="[$(TargetFramework)] Umbraco.Cms $(_UmbracoUnderTest)" />
-  </Target>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kraftvaerk.Umbraco.Headless.Preview\Kraftvaerk.Umbraco.Headless.Preview.csproj" />
+  </ItemGroup>
 </Project>

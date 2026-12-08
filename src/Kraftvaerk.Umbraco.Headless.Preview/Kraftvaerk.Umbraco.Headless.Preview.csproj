@@ -12,18 +12,16 @@
     <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;headless;preview</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>logo.png</PackageIcon>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
-  <!-- Umbraco 17 (LTS) and 18 run on net10.0 and share this asset. -->
+  <!-- Umbraco 17 (17.5.3+) and 18 run on net10.0 and share this asset. Ranges and versions: Directory.Build.props. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[17.5.0, 19.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet10Range)" />
   </ItemGroup>
 
   <!-- Umbraco 19 runs on net11.0. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet11Range)" />
   </ItemGroup>
 
   <ItemGroup>
