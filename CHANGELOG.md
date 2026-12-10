@@ -4,17 +4,17 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.3.0-rc.1] - 2026-12-08
+## [1.3.0] - 2026-12-10
 
 ### Added
 
-- Umbraco 19 (RC) support: the package now multi-targets `net10.0` (Umbraco `[17.5.3, 19.0.0)`) and
-  `net11.0` (Umbraco `[19.0.0-rc4, 20.0.0)`).
+- Umbraco 19 support: the package now multi-targets `net10.0` (Umbraco `[17.5.3, 19.0.0)`) and
+  `net11.0` (Umbraco `[19.0.0, 20.0.0)`).
 - `HeadlessPreviewOptions` (typed `HeadlessPreview` section) with validation: a missing or non-absolute
   `HeadlessPreview:Url` shows a clear message on the preview page.
 - `IPreviewTokenStore` abstraction (default `MemoryCachePreviewTokenStore`) so the token storage can be replaced,
   e.g. for load-balanced setups.
-- xUnit test suite run against Umbraco 17.8.3, 18.3.3 and 19.0.0-rc4, and Playwright end-to-end tests that click
+- xUnit test suite run against Umbraco 17.8.3, 18.3.3 and 19.0.0, and Playwright end-to-end tests that click
   *Save and preview* on all three versions against the packed nupkg.
 - Dev sites for Umbraco 17/18/19 (`sites/`), `build.ps1` (build/test/pack/run/e2e/verify), CI workflow.
 
@@ -56,7 +56,7 @@ All notable changes to this project are documented here. The format is based on
 
 - First release.
 
-[1.3.0-rc.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.Preview/1.3.0-rc.1
+[1.3.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.Preview/1.3.0
 [1.2.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.Preview/1.2.0
 [1.1.2]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.Preview/1.1.2
 [1.0.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.Preview/1.0.0
